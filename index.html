@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奇幻猜拳大對決 - RPG 網頁版</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --primary: #f59e0b;
+            --primary-hover: #d97706;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --win-color: #10b981;
+            --lose-color: #ef4444;
+            --magic-color: #a855f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1e1b4b, var(--bg-dark));
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+        }
+
+        /* 畫面切換控制 */
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 輸入框與裝備卡片 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: #0f172a;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        .equip-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .equip-card {
+            background: #0f172a;
+            border: 2px solid var(--card-border);
+            border-radius: 10px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .equip-card:hover {
+            border-color: #64748b;
+            transform: translateY(-2px);
+        }
+
+        .equip-card.selected {
+            border-color: var(--primary);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .equip-icon {
+            font-size: 2rem;
+        }
+
+        .equip-info h3 {
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+        }
+
+        .equip-info p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* 按鈕樣式 */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #0f172a;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 戰鬥狀態列 */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid var(--card-border);
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        /* 計分板 */
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .score-box {
+            background: #0f172a;
+            padding: 16px 24px;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            min-width: 130px;
+        }
+
+        .score-num {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 6px 0;
+        }
+
+        .vs-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+
+        /* 出拳按鈕區 */
+        .rps-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .rps-btn {
+            background: #0f172a;
+            border: 2px solid var(--card-border);
+            color: var(--text-main);
+            padding: 18px 10px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rps-btn span.emoji {
+            font-size: 2.2rem;
+        }
+
+        .rps-btn:hover {
+            border-color: var(--primary);
+            background: rgba(245, 158, 11, 0.1);
+            transform: translateY(-3px);
+        }
+
+        /* 血條決鬥模式 */
+        .duel-panel {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--lose-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .hp-container {
+            margin-bottom: 14px;
+        }
+
+        .hp-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .hp-bar-bg {
+            width: 100%;
+            height: 16px;
+            background: #0f172a;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .hp-bar-fill {
+            height: 100%;
+            background: var(--win-color);
+            transition: width 0.3s ease;
+        }
+
+        .hp-bar-fill.boss {
+            background: var(--lose-color);
+        }
+
+        /* 戰況日誌 */
+        .battle-log {
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 14px;
+            height: 180px;
+            overflow-y: auto;
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #1e293b;
+        }
+
+        .log-win { color: var(--win-color); }
+        .log-lose { color: var(--lose-color); }
+        .log-magic { color: var(--magic-color); font-weight: bold; }
+        .log-system { color: var(--primary); font-weight: bold; }
+
+        /* 結算畫面 */
+        .result-box {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 12px;
+        }
+
+        .result-title {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+        }
+
+        .result-desc {
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚔️ 剪刀石頭布 終極大對決</h1>
+    <p class="subtitle">五局三勝制・裝備奇蹟系統</p>
+
+    <!-- 1. 準備畫面 -->
+    <div id="setup-screen" class="screen active">
+        <div class="form-group">
+            <label for="player-name">請輸入你的冒險者名字：</label>
+            <input type="text" id="player-name" placeholder="例如：亞瑟王" value="勇者">
+        </div>
+
+        <div class="form-group">
+            <label>請選擇你的裝備：</label>
+            <div class="equip-grid">
+                <div class="equip-card selected" data-equip="1">
+                    <div class="equip-icon">🃏</div>
+                    <div class="equip-info">
+                        <h3>奇術師的贈禮</h3>
+                        <p>敗北時雙方分數歸零（10% 機率觸發「無盡輪迴」直接落敗）</p>
+                    </div>
+                </div>
+                <div class="equip-card" data-equip="2">
+                    <div class="equip-icon">🍀</div>
+                    <div class="equip-info">
+                        <h3>三葉草</h3>
+                        <p>幸運加持，強行扭轉因果，每回合必定獲勝</p>
+                    </div>
+                </div>
+                <div class="equip-card" data-equip="3">
+                    <div class="equip-icon">🔻</div>
+                    <div class="equip-info">
+                        <h3>十字軍紅寶石</h3>
+                        <p>敗北瞬間鎖住血量，開啟 100 HP 肉搏決鬥戰</p>
+                    </div>
+                </div>
+                <div class="equip-card" data-equip="custom">
+                    <div class="equip-icon">🗡️</div>
+                    <div class="equip-info" style="width: 100%;">
+                        <h3>自訂裝備</h3>
+                        <input type="text" id="custom-equip-name" placeholder="輸入自訂武器名稱（無特殊效果）" style="margin-top: 6px; padding: 6px 10px; font-size: 0.9rem;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn" onclick="startGame()">開始冒險挑戰</button>
+    </div>
+
+    <!-- 2. 戰鬥畫面 -->
+    <div id="battle-screen" class="screen">
+        <div class="status-bar">
+            <span>冒險者：<strong id="display-name"></strong></span>
+            <span class="badge" id="display-equip"></span>
+        </div>
+
+        <!-- 猜拳模式面板 -->
+        <div id="rps-mode">
+            <div class="scoreboard">
+                <div class="score-box">
+                    <div>你的勝場</div>
+                    <div class="score-num" id="player-score">0</div>
+                    <div>目標：3 勝</div>
+                </div>
+                <div class="vs-text">VS</div>
+                <div class="score-box">
+                    <div>電腦勝場</div>
+                    <div class="score-num" id="computer-score">0</div>
+                    <div>目標：3 勝</div>
+                </div>
+            </div>
+
+            <div class="rps-buttons">
+                <button class="rps-btn" onclick="playRound('剪刀')">
+                    <span class="emoji">✌️</span>
+                    <span>剪刀</span>
+                </button>
+                <button class="rps-btn" onclick="playRound('石頭')">
+                    <span class="emoji">✊</span>
+                    <span>石頭</span>
+                </button>
+                <button class="rps-btn" onclick="playRound('布')">
+                    <span class="emoji">✋</span>
+                    <span>布</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 十字軍紅寶石：肉搏決鬥面板 -->
+        <div id="duel-mode" class="duel-panel" style="display: none;">
+            <h3 style="color: var(--lose-color); margin-bottom: 14px; text-align: center;">⚔️ 十字軍紅寶石發動・血條肉搏決鬥！</h3>
+            
+            <div class="hp-container">
+                <div class="hp-header">
+                    <span>你的 HP</span>
+                    <span id="player-hp-text">100 / 100</span>
+                </div>
+                <div class="hp-bar-bg">
+                    <div class="hp-bar-fill" id="player-hp-bar" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <div class="hp-container">
+                <div class="hp-header">
+                    <span>電腦魔王 HP</span>
+                    <span id="boss-hp-text">100 / 100</span>
+                </div>
+                <div class="hp-bar-bg">
+                    <div class="hp-bar-fill boss" id="boss-hp-bar" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <button class="btn" style="background: var(--lose-color); color: white;" onclick="duelAttack()">🥊 揮拳重擊！</button>
+        </div>
+
+        <div class="battle-log" id="battle-log"></div>
+    </div>
+
+    <!-- 3. 結算畫面 -->
+    <div id="result-screen" class="screen">
+        <div class="result-box">
+            <div class="result-icon" id="result-icon">🏆</div>
+            <h2 class="result-title" id="result-title">恭喜獲勝！</h2>
+            <p class="result-desc" id="result-desc"></p>
+            <button class="btn" onclick="resetToSetup()">🎮 再玩一次</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 遊戲狀態變數
+    let selectedEquipType = "1";
+    let playerName = "勇者";
+    let equipmentName = "奇術師的贈禮";
+    let hasThaumaturgeGift = false;
+    let hasClover = false;
+    let hasCrusaderRuby = false;
+
+    let playerWins = 0;
+    let computerWins = 0;
+    let roundNum = 1;
+
+    // 決鬥模式變數
+    let playerHp = 100;
+    let bossHp = 100;
+    let duelRound = 1;
+
+    // 裝備卡片點擊事件
+    document.querySelectorAll('.equip-card').forEach(card => {
+        card.addEventListener('click', () => {
+            document.querySelectorAll('.equip-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedEquipType = card.getAttribute('data-equip');
+        });
+    });
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function addLog(text, className = "") {
+        const logBox = document.getElementById('battle-log');
+        const entry = document.createElement('div');
+        entry.className = `log-entry ${className}`;
+        entry.innerHTML = text;
+        logBox.prepend(entry); // 最新戰況顯示在最上方
+    }
+
+    function startGame() {
+        const nameInput = document.getElementById('player-name').value.trim();
+        playerName = nameInput || "無名冒險者";
+
+        hasThaumaturgeGift = false;
+        hasClover = false;
+        hasCrusaderRuby = false;
+
+        if (selectedEquipType === "1") {
+            hasThaumaturgeGift = true;
+            equipmentName = "🃏 奇術師的贈禮";
+        } else if (selectedEquipType === "2") {
+            hasClover = true;
+            equipmentName = "🍀 三葉草";
+        } else if (selectedEquipType === "3") {
+            hasCrusaderRuby = true;
+            equipmentName = "🔻 十字軍紅寶石";
+        } else {
+            const customName = document.getElementById('custom-equip-name').value.trim();
+            equipmentName = `🗡️ ${customName || "生鏽的鐵劍"}`;
+        }
+
+        // 重置數據
+        playerWins = 0;
+        computerWins = 0;
+        roundNum = 1;
+        updateScoreboard();
+
+        document.getElementById('display-name').textContent = playerName;
+        document.getElementById('display-equip').textContent = equipmentName;
+        document.getElementById('battle-log').innerHTML = "";
+        document.getElementById('rps-mode').style.display = "block";
+        document.getElementById('duel-mode').style.display = "none";
+
+        addLog(`=== 系統廣播 ===<br>歡迎勇敢的冒險者【${playerName}】！你裝備了【${equipmentName}】，五局三勝制挑戰開始！`, "log-system");
+        switchScreen('battle-screen');
+    }
+
+    function updateScoreboard() {
+        document.getElementById('player-score').textContent = playerWins;
+        document.getElementById('computer-score').textContent = computerWins;
+    }
+
+    function playRound(playerChoice) {
+        const options = ["剪刀", "石頭", "布"];
+        const computerChoice = options[Math.floor(Math.random() * options.length)];
+        let roundLog = `<strong>[第 ${roundNum} 回合]</strong> 你出了「${playerChoice}」，電腦出了「${computerChoice}」<br>`;
+
+        if (hasClover) {
+            playerWins++;
+            roundLog += `🍀【三葉草】發動幸運奇蹟！強行扭轉了出拳結果，這回合你贏了！`;
+            addLog(roundLog, "log-magic");
+        } else {
+            if (playerChoice === computerChoice) {
+                roundLog += `🤝 平手！沒有人得分。`;
+                addLog(roundLog);
+            } else if (
+                (playerChoice === "剪刀" && computerChoice === "布") ||
+                (playerChoice === "石頭" && computerChoice === "剪刀") ||
+                (playerChoice === "布" && computerChoice === "石頭")
+            ) {
+                playerWins++;
+                roundLog += `🎉 這回合你贏了！`;
+                addLog(roundLog, "log-win");
+            } else {
+                computerWins++;
+                roundLog += `💥 這回合電腦贏了！`;
+                addLog(roundLog, "log-lose");
+            }
+        }
+
+        roundNum++;
+        updateScoreboard();
+
+        // 勝負與裝備觸發判定
+        if (playerWins === 3) {
+            setTimeout(() => endGame(true, `🏆 恭喜你以 ${playerWins} : ${computerWins} 擊敗了電腦，成為剪刀石頭布大師！`), 400);
+            return;
+        }
+
+        if (computerWins === 3) {
+            if (hasThaumaturgeGift) {
+                hasThaumaturgeGift = false;
+                if (Math.random() < 0.1) {
+                    addLog(`🌀 判定敗北瞬間...【奇術師的贈禮】發動失敗！魔法反噬引發『無盡輪迴』，系統強制判定電腦獲勝！`, "log-lose");
+                    setTimeout(() => endGame(false, `💀 你被困在了無盡的時空裂縫中，系統強制判定電腦獲勝！`), 800);
+                } else {
+                    playerWins = 0;
+                    computerWins = 0;
+                    updateScoreboard();
+                    addLog(`🃏 判定敗北瞬間...【奇術師的贈禮】爆發出耀眼的光芒！時間開始倒流，雙方的分數都被歸零了！`, "log-magic");
+                }
+            } else if (hasCrusaderRuby) {
+                hasCrusaderRuby = false;
+                startDuelMode();
+            } else {
+                setTimeout(() => endGame(false, `💻 很可惜，電腦以 ${computerWins} : ${playerWins} 獲得了最終勝利，下次再來挑戰吧！`), 400);
+            }
+        }
+    }
+
+    function startDuelMode() {
+        playerHp = 100;
+        bossHp = 100;
+        duelRound = 1;
+        updateHpUI();
+
+        document.getElementById('rps-mode').style.display = "none";
+        document.getElementById('duel-mode').style.display = "block";
+        addLog(`🔻【十字軍紅寶石】發動！強行鎖住最後血量，將遊戲轉化為肉搏決鬥模式！`, "log-magic");
+    }
+
+    function updateHpUI() {
+        document.getElementById('player-hp-text').textContent = `${playerHp} / 100`;
+        document.getElementById('player-hp-bar').style.width = `${playerHp}%`;
+        document.getElementById('boss-hp-text').textContent = `${bossHp} / 100`;
+        document.getElementById('boss-hp-bar').style.width = `${bossHp}%`;
+    }
+
+    function duelAttack() {
+        const playerDamage = Math.floor(Math.random() * 16) + 15; // 15~30
+        const bossDamage = Math.floor(Math.random() * 16) + 10;   // 10~25
+
+        bossHp = Math.max(0, bossHp - playerDamage);
+        let logText = `<strong>[決鬥回合 ${duelRound}]</strong> 🥊 你揮拳重擊，造成了 ${playerDamage} 點傷害！`;
+
+        if (bossHp === 0) {
+            updateHpUI();
+            logText += `<br>💥 電腦被你擊倒了！`;
+            addLog(logText, "log-win");
+            playerWins = 3;
+            computerWins = 0;
+            setTimeout(() => endGame(true, `🏆 憑藉十字軍紅寶石的奇蹟逆轉，你以 3 : 0 擊倒了電腦，成為剪刀石頭布大師！`), 600);
+            return;
+        }
+
+        playerHp = Math.max(0, playerHp - bossDamage);
+        logText += `<br>💥 電腦反擊，對你造成了 ${bossDamage} 點傷害！`;
+        updateHpUI();
+
+        if (playerHp === 0) {
+            logText += `<br>💀 你體力不支倒下了...`;
+            addLog(logText, "log-lose");
+            setTimeout(() => endGame(false, `💀 你在肉搏決鬥中體力不支倒下了，電腦獲得了最終勝利！`), 600);
+            return;
+        }
+
+        addLog(logText);
+        duelRound++;
+    }
+
+    function endGame(isWin, message) {
+        document.getElementById('result-icon').textContent = isWin ? "🏆" : "💀";
+        document.getElementById('result-title').textContent = isWin ? "挑戰成功！" : "挑戰失敗";
+        document.getElementById('result-title').style.color = isWin ? "var(--win-color)" : "var(--lose-color)";
+        document.getElementById('result-desc').textContent = message;
+        switchScreen('result-screen');
+    }
+
+    function resetToSetup() {
+        switchScreen('setup-screen');
+    }
+</script>
+
+</body>
+</html>
