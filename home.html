@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>冒險遊戲大廳</title>
+<style>
+:root{color-scheme:dark;--gold:#f5bd55;--ink:#111827;--muted:#aab4c5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Segoe UI","Microsoft JhengHei",sans-serif;color:#f8fafc;background:radial-gradient(ellipse at 50% 0%,#29365a 0%,#151d32 42%,#090e19 100%);display:flex;align-items:center;justify-content:center;padding:32px 18px}
+main{width:min(100%,1000px)}
+header{text-align:center;margin-bottom:34px}
+.kicker{color:var(--gold);font-size:.78rem;letter-spacing:.28em;font-weight:800}
+h1{font-size:clamp(2.2rem,6vw,4.2rem);margin:12px 0 8px;letter-spacing:.06em;text-shadow:0 5px 24px #0008}
+.subtitle{color:var(--muted);margin:0;font-size:1rem}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.game{position:relative;overflow:hidden;min-height:330px;border:1px solid #ffffff25;border-radius:22px;padding:28px;background:linear-gradient(145deg,#26334cdd,#141c2ddd);box-shadow:0 22px 55px #0006;display:flex;flex-direction:column;transition:.25s}
+.game:hover{transform:translateY(-7px);border-color:#f5bd5580;box-shadow:0 28px 65px #0009}
+.game:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-65px;top:-75px;background:#f5bd5510}
+.emoji{font-size:3.7rem;filter:drop-shadow(0 8px 12px #0008)}
+.tag{align-self:flex-start;margin:18px 0 8px;padding:5px 10px;border-radius:99px;background:#f5bd551c;color:var(--gold);font-size:.75rem;font-weight:800;letter-spacing:.08em}
+h2{font-size:1.55rem;margin:5px 0 10px}
+p{color:var(--muted);line-height:1.7;margin:0 0 24px}
+a{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;background:linear-gradient(135deg,#f8cf79,#e9a83d);color:#211707;font-weight:900;padding:14px 18px;border-radius:12px;transition:.2s}
+a:hover{filter:brightness(1.08);transform:scale(1.015)}
+footer{text-align:center;color:#718096;font-size:.8rem;margin-top:28px}
+@media(max-width:650px){.games{grid-template-columns:1fr}.game{min-height:290px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">WELCOME, ADVENTURER</div>
+  <h1>🎮 遊戲冒險大廳</h1>
+  <p class="subtitle">選擇你的挑戰，開始今天的冒險！</p>
+</header>
+<section class="games" aria-label="遊戲列表">
+  <article class="game">
+    <div class="emoji">⚔️</div>
+    <span class="tag">RPG・策略對決</span>
+    <h2>奇幻猜拳大對決</h2>
+    <p>選擇你的冒險者裝備，運用奇蹟效果，在剪刀、石頭、布的對決中擊敗對手！</p>
+    <a href="./index.html">開始遊戲 <span aria-hidden="true">➜</span></a>
+  </article>
+  <article class="game">
+    <div class="emoji">🤠</div>
+    <span class="tag">WESTERN・大富翁</span>
+    <h2>19 世紀西部拓荒：大農場主</h2>
+    <p>擲骰探索西部世界，經營你的農場設施、累積財富，成為最強大地主！</p>
+    <a href="./19.html">開始遊戲 <span aria-hidden="true">➜</span></a>
+  </article>
+</section>
+<footer>© AZKB Game Hall · 選擇遊戲，展開冒險</footer>
+</main>
+</body>
+</html>
