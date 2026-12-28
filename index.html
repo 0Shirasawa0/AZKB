@@ -3,55 +3,95 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#111827">
-<title>冒險遊戲大廳</title>
+<title>暑假最難忘的回憶</title>
 <style>
-:root{color-scheme:dark;--gold:#f5bd55;--ink:#111827;--muted:#aab4c5}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:"Segoe UI","Microsoft JhengHei",sans-serif;color:#f8fafc;background:radial-gradient(ellipse at 50% 0%,#29365a 0%,#151d32 42%,#090e19 100%);display:flex;align-items:center;justify-content:center;padding:32px 18px}
-main{width:min(100%,1000px)}
-header{text-align:center;margin-bottom:34px}
-.kicker{color:var(--gold);font-size:.78rem;letter-spacing:.28em;font-weight:800}
-h1{font-size:clamp(2.2rem,6vw,4.2rem);margin:12px 0 8px;letter-spacing:.06em;text-shadow:0 5px 24px #0008}
-.subtitle{color:var(--muted);margin:0;font-size:1rem}
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-.game{position:relative;overflow:hidden;min-height:330px;border:1px solid #ffffff25;border-radius:22px;padding:28px;background:linear-gradient(145deg,#26334cdd,#141c2ddd);box-shadow:0 22px 55px #0006;display:flex;flex-direction:column;transition:.25s}
-.game:hover{transform:translateY(-7px);border-color:#f5bd5580;box-shadow:0 28px 65px #0009}
-.game:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-65px;top:-75px;background:#f5bd5510}
-.emoji{font-size:3.7rem;filter:drop-shadow(0 8px 12px #0008)}
-.tag{align-self:flex-start;margin:18px 0 8px;padding:5px 10px;border-radius:99px;background:#f5bd551c;color:var(--gold);font-size:.75rem;font-weight:800;letter-spacing:.08em}
-h2{font-size:1.55rem;margin:5px 0 10px}
-p{color:var(--muted);line-height:1.7;margin:0 0 24px}
-a{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;background:linear-gradient(135deg,#f8cf79,#e9a83d);color:#211707;font-weight:900;padding:14px 18px;border-radius:12px;transition:.2s}
-a:hover{filter:brightness(1.08);transform:scale(1.015)}
-footer{text-align:center;color:#718096;font-size:.8rem;margin-top:28px}
-@media(max-width:650px){.games{grid-template-columns:1fr}.game{min-height:290px}}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: #101a33;
+    color: #2b2b2b;
+    line-height: 1.9;
+  }
+  header { text-align: center; color: #fff6d5; padding: 64px 16px 40px; }
+  header h1 { font-size: 2rem; margin-bottom: 8px; }
+  .stars { letter-spacing: 12px; color: #ffd966; }
+  nav { text-align: center; padding: 0 16px 24px; }
+  nav a { color: #ffd966; margin: 0 8px; text-decoration: none; display: inline-block; }
+  nav a:hover { text-decoration: underline; }
+  main { max-width: 720px; margin: 0 auto; padding: 0 16px 32px; }
+  section {
+    background: #fffdf5;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  h2 { color: #b5651d; margin-bottom: 8px; font-size: 1.3rem; }
+  p + p { margin-top: 12px; }
+  button {
+    display: block;
+    margin: 0 auto 32px;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 999px;
+    background: #ffd966;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  body.lights-on { background: #f6ead0; }
+  body.lights-on header { color: #5a3410; }
+  body.lights-on nav a { color: #8a4b12; }
+  footer { text-align: center; color: #999; padding-bottom: 32px; font-size: .9rem; }
 </style>
 </head>
 <body>
-<main>
-<header>
-  <div class="kicker">WELCOME, ADVENTURER</div>
-  <h1>🎮 遊戲冒險大廳</h1>
-  <p class="subtitle">選擇你的挑戰，開始今天的冒險！</p>
-</header>
-<section class="games" aria-label="遊戲列表">
-  <article class="game">
-    <div class="emoji">⚔️</div>
-    <span class="tag">RPG・策略對決</span>
-    <h2>奇幻猜拳大對決</h2>
-    <p>選擇你的冒險者裝備，運用奇蹟效果，在剪刀、石頭、布的對決中擊敗對手！</p>
-    <a href="./index.html">開始遊戲 <span aria-hidden="true">➜</span></a>
-  </article>
-  <article class="game">
-    <div class="emoji">🤠</div>
-    <span class="tag">WESTERN・大富翁</span>
-    <h2>19 世紀西部拓荒：大農場主</h2>
-    <p>擲骰探索西部世界，經營你的農場設施、累積財富，成為最強大地主！</p>
-    <a href="./19.html">開始遊戲 <span aria-hidden="true">➜</span></a>
-  </article>
-</section>
-<footer>© AZKB Game Hall · 選擇遊戲，展開冒險</footer>
-</main>
+  <header>
+    <div class="stars">★ ✦ ★</div>
+    <h1>阿嬤家的那場停電</h1>
+    <p>我暑假最難忘的回憶</p>
+  </header>
+
+  <nav>
+    <a href="#start">無聊的開始</a>
+    <a href="#night">停電的晚上</a>
+    <a href="#after">電來了以後</a>
+    <a href="#learn">我的收穫</a>
+  </nav>
+
+  <main>
+    <section id="start">
+      <h2>無聊的開始</h2>
+      <p>七月中，爸媽送我到南部的阿嬤家住兩個星期。一開始我覺得很無聊：網路很慢，附近沒什麼好逛的，窗外只有稻田和蟬叫聲。我每天窩在電風扇前滑手機，阿嬤叫我幫忙挑菜，我也只是隨便應付幾下。</p>
+    </section>
+
+    <section id="night">
+      <h2>停電的晚上</h2>
+      <p>某天傍晚下起大雷雨，吃飯吃到一半，「啪」一聲，整個村子都黑了。手機只剩百分之八的電，我正覺得完蛋了，阿嬤卻不慌不忙地從櫃子裡翻出蠟燭和一把舊扇子。</p>
+      <p>雨停之後，我們搬了兩張板凳坐在門口。沒有路燈，天上的星星多得讓我嚇一跳。阿嬤一邊幫我搧風，一邊講她小時候的事：她以前要走很遠的路上學，颱風天全家擠在一張床上，第一次看到電視時還以為裡面住著小人。</p>
+      <p>那是我第一次發現，阿嬤不只是「阿嬤」，她也曾經是一個愛玩、怕黑、有很多夢想的小孩。</p>
+    </section>
+
+    <section id="after">
+      <h2>電來了以後</h2>
+      <p>大約兩個小時後，燈亮了。我本來以為自己會很開心，結果反而有點捨不得。阿嬤起身去收蠟燭，我跟過去幫忙，那次沒有人叫我。</p>
+      <p>接下來的幾天，我陪她買菜、挑菜，聽她講更多故事。手機還是會滑，但沒有那麼常了。</p>
+    </section>
+
+    <section id="learn">
+      <h2>我的收穫</h2>
+      <p>這個暑假我學到，難忘的回憶不一定要花很多錢或跑很遠。有時候只要暫時關掉螢幕（或是被迫關掉），就會注意到身邊一直都在的人。</p>
+      <p>下次回阿嬤家，我想換我說故事給她聽。</p>
+    </section>
+  </main>
+
+  <button id="switch" type="button">💡 來電了</button>
+  <footer>暑假作業</footer>
+
+  <script>
+    const btn = document.getElementById('switch');
+    btn.addEventListener('click', () => {
+      const on = document.body.classList.toggle('lights-on');
+      btn.textContent = on ? '🕯️ 停電了' : '💡 來電了';
+    });
+  </script>
 </body>
 </html>
